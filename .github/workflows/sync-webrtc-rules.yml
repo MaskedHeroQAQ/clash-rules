@@ -2,13 +2,11 @@ name: Sync standalone WebRTC rules
 
 on:
   schedule:
-    # Extra opportunities to recover a missed six-hour sync.
-    - cron: "41 * * * *"
+    - cron: "41 */6 * * *"
   workflow_dispatch:
 
 permissions:
   contents: write
-  actions: read
 
 concurrency:
   group: sync-webrtc-rules
@@ -24,25 +22,15 @@ jobs:
         with:
           ref: main
 
-      - name: Check whether this six-hour window needs a sync
-        id: window
-        if: github.event_name == 'schedule'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: python3 scripts/check_sync_window.py
-
       - name: Test extraction guards
-        if: github.event_name == 'workflow_dispatch' || steps.window.outputs.due == 'true'
         run: python3 -m unittest discover -s tests -v
 
       - name: Extract and validate upstream WebRTC rules
-        if: github.event_name == 'workflow_dispatch' || steps.window.outputs.due == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: python3 scripts/sync_webrtc.py
 
       - name: Publish only changed rule assets
-        if: github.event_name == 'workflow_dispatch' || steps.window.outputs.due == 'true'
         shell: bash
         run: |
           set -euo pipefail
