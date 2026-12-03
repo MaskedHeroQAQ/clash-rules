@@ -2,7 +2,7 @@ name: Sync standalone WebRTC rules
 
 on:
   schedule:
-    - cron: "41 */6 * * *"
+    - cron: "0 */6 * * *"
   workflow_dispatch:
 
 permissions:
